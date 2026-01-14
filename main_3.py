@@ -384,7 +384,10 @@ for k in CV_FOLDS:
 stacking_lr_preds = {}
 stacking_lr_probs = {}
 X_stack = np.hstack([get_model_probs(merged_df, m) for m in models])
-meta_model_lr = LogisticRegression(multi_class='multinomial', max_iter=1000)
+if CUML_AVAILABLE:
+    meta_model_lr = LR_GPU(max_iter=1000)
+else:
+    meta_model_lr = LogisticRegression(multi_class='multinomial', max_iter=1000)
 scoring = {'acc': 'accuracy', 'f1': 'f1_weighted', 'prec': 'precision_weighted', 'rec': 'recall_weighted'}
 
 for k in CV_FOLDS:
@@ -416,7 +419,10 @@ y_pred_gmean = np.argmax(gmean_probs, axis=1)
 # G. Stacking (Random Forest)
 stacking_rf_preds = {}
 stacking_rf_probs = {}
-rf_meta = RandomForestClassifier(n_estimators=150, max_depth=15, random_state=42)
+if CUML_AVAILABLE:
+    rf_meta = RF_GPU(n_estimators=150, max_depth=15)
+else:
+    rf_meta = RandomForestClassifier(n_estimators=150, max_depth=15, random_state=42)
 
 for k in CV_FOLDS:
     print(f"--- Computing Stacking (Random Forest) with {k}-Fold CV ---")
@@ -431,7 +437,10 @@ for k in CV_FOLDS:
 # H. Stacking (Gradient Boosting)
 stacking_gb_preds = {}
 stacking_gb_probs = {}
-gb_meta = GradientBoostingClassifier(n_estimators=100, max_depth=15, random_state=42)
+if XGB_AVAILABLE:
+    gb_meta = XGBClassifier(n_estimators=100, max_depth=15, random_state=42, eval_metric='mlogloss')
+else:
+    gb_meta = GradientBoostingClassifier(n_estimators=100, max_depth=15, random_state=42)
 
 for k in CV_FOLDS:
     print(f"--- Computing Stacking (Gradient Boosting) with {k}-Fold CV ---")
